@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RF Drum Antenna Calculator | chi.famry.xyz</title>
+  <meta name="description" content="RF Drum Antenna Calculator for Cantenna, Conical Horn, Shrouded Dish, and Helical antennas with 4G LTE EARFCN lookup, reflector sizing, and drum depth validation." />
+  <link rel="canonical" href="https://chi.famry.xyz/calculator-antenna" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --badge-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 840px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .credit-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .credit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--badge-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .credit-badge.site-badge {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    p.subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: var(--input-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .section-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row label {
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .earfcn-info {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.85rem;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+    }
+
+    .earfcn-info span strong {
+      color: var(--accent);
+    }
+
+    .blueprint-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .blueprint-box svg {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .results {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .results h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .result-group-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 0.9rem 0 0.3rem;
+      font-weight: 700;
+    }
+
+    .result-group-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.48rem 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+      gap: 1rem;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .result-val {
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.98rem;
+      color: var(--ok);
+      text-align: right;
+    }
+
+    .alert {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .alert.ok {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+    }
+
+    .alert.warn {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--warn);
+    }
+
+    .alert.err {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--err);
+    }
+
+    .footer-credit {
+      margin-top: 1.35rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-credit a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-top">
+      <h1>RF Drum Antenna Calculator</h1>
+      <div class="credit-badges">
+        <a class="credit-badge site-badge" href="https://chi.famry.xyz/calculator-antenna">chi.famry.xyz/calculator-antenna</a>
+        <span class="credit-badge">Built with Gemini</span>
+      </div>
+    </div>
+    <p class="subtitle">Calculate drum depth, diameter, reflector size, gain, beamwidth, and 4G LTE EARFCN frequencies.</p>
+
+    <!-- Mode Selector -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setMode('cantenna', this)">1. Cantenna / Horn</button>
+      <button class="tab-btn" onclick="setMode('dish', this)">2. Shrouded Dish</button>
+      <button class="tab-btn" onclick="setMode('helical', this)">3. Helical Coil</button>
+    </div>
+
+    <!-- Frequency & Unit Section -->
+    <div class="section-box">
+      <div class="section-title">1. Frequency & Units</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="freq-source">Frequency Input Mode</label>
+          <select id="freq-source" onchange="toggleFreqSource()">
+            <option value="mhz" selected>Direct Frequency (MHz)</option>
+            <option value="earfcn">4G LTE EARFCN</option>
+          </select>
+        </div>
+
+        <div class="field" id="mhz-field">
+          <label for="freq">Frequency (MHz)</label>
+          <input type="number" id="freq" value="2442" min="1" step="any" oninput="calculate()" />
+        </div>
+
+        <div class="field hidden" id="earfcn-field">
+          <label for="earfcn">4G EARFCN (DL or UL)</label>
+          <input type="number" id="earfcn" value="1850" min="0" max="65535" step="1" oninput="calculate()" />
+        </div>
+
+        <div class="field">
+          <label for="unit">Output Dimension Unit</label>
+          <select id="unit" onchange="calculate()">
+            <option value="mm" selected>Millimeters (mm)</option>
+            <option value="cm">Centimeters (cm)</option>
+            <option value="in">Inches (in)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- EARFCN Band Target Selector -->
+      <div id="earfcn-target-row" class="grid-2 hidden" style="margin-top: 0.85rem;">
+        <div class="field">
+          <label for="earfcn-target">Calculate Antenna Dimensions For</label>
+          <select id="earfcn-target" onchange="calculate()">
+            <option value="center" selected>Duplex Center (DL + UL Midpoint)</option>
+            <option value="dl">Downlink Frequency (Tower → Modem)</option>
+            <option value="ul">Uplink Frequency (Modem → Tower)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="earfcn-preset">Quick 4G LTE Band Presets</label>
+          <select id="earfcn-preset" onchange="applyPreset()">
+            <option value="">-- Select Common 4G Band --</option>
+            <option value="9410">Band 28 (700 MHz APT) - EARFCN 9410</option>
+            <option value="2525">Band 5 (850 MHz) - EARFCN 2525</option>
+            <option value="3625">Band 8 (900 MHz) - EARFCN 3625</option>
+            <option value="1850">Band 3 (1800 MHz) - EARFCN 1850</option>
+            <option value="300">Band 1 (2100 MHz) - EARFCN 300</option>
+            <option value="38950">Band 40 (2300 MHz TDD) - EARFCN 38950</option>
+            <option value="3100">Band 7 (2600 MHz FDD) - EARFCN 3100</option>
+            <option value="38000">Band 38 (2600 MHz TDD) - EARFCN 38000</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="earfcn-banner" class="earfcn-info hidden"></div>
+    </div>
+
+    <!-- Antenna Physical Dimensions Section -->
+    <div class="section-box">
+      <div class="section-title">2. Drum Dimensions, Depth & Reflector</div>
+
+      <!-- Mode 1: Cantenna / Horn Inputs -->
+      <div id="inputs-cantenna">
+        <div class="grid-2">
+          <div class="field">
+            <label for="can-dia">Drum / Can Inner Diameter (mm)</label>
+            <input type="number" id="can-dia" value="85" min="1" step="any" oninput="calculate()" />
+          </div>
+          <div class="field">
+            <label for="can-depth">Drum / Can Depth (mm)</label>
+            <input type="number" id="can-depth" value="165" min="1" step="any" oninput="calculate()" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <input type="checkbox" id="horn-enable" onchange="toggleHorn()" />
+          <label for="horn-enable">Add Conical Horn Flare Extension (boosts gain above ~9 dBi)</label>
+        </div>
+
+        <div id="horn-fields" class="grid-2 hidden" style="margin-top: 0.85rem;">
+          <div class="field">
+            <label for="horn-mouth">Horn Outer Mouth Diameter (mm)</label>
+            <input type="number" id="horn-mouth" value="220" min="1" step="any" oninput="calculate()" />
+          </div>
+          <div class="field">
+            <label for="horn-len">Horn Flare Axial Length (mm)</label>
+            <input type="number" id="horn-len" value="180" min="1" step="any" oninput="calculate()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Dish Inputs -->
+      <div id="inputs-dish" class="hidden">
+        <div class="grid-3">
+          <div class="field">
+            <label for="dish-dia">Main Reflector Diameter (m)</label>
+            <input type="number" id="dish-dia" value="0.6" min="0.05" step="any" oninput="calculate()" />
+          </div>
+          <div class="field">
+            <label for="dish-depth">Dish Bowl Depth (m)</label>
+            <input type="number" id="dish-depth" value="0.09" min="0.005" step="any" oninput="calculate()" />
+          </div>
+          <div class="field">
+            <label for="dish-eff">Aperture Efficiency (0.1–1.0)</label>
+            <input type="number" id="dish-eff" value="0.60" min="0.1" max="1" step="0.01" oninput="calculate()" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="cassegrain-enable" onchange="calculate()" />
+          <label for="cassegrain-enable">Include Cassegrain Dual-Reflector (Sub-reflector sizing)</label>
+        </div>
+      </div>
+
+      <!-- Mode 3: Helical Inputs -->
+      <div id="inputs-helical" class="hidden">
+        <div class="grid-2">
+          <div class="field">
+            <label for="hel-turns">Number of Turns (N)</label>
+            <input type="number" id="hel-turns" value="10" min="3" max="100" step="1" oninput="calculate()" />
+          </div>
+          <div class="field">
+            <label for="hel-depth">Available Drum / Tube Depth (mm)</label>
+            <input type="number" id="hel-depth" value="350" min="1" step="any" oninput="calculate()" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="cup-reflector" onchange="calculate()" />
+          <label for="cup-reflector">Use Cupped Cavity Reflector (adds 0.25λ cylindrical rim wall around base plate)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Visual Blueprint -->
+    <div class="blueprint-box">
+      <div id="svg-container"></div>
+    </div>
+
+    <!-- Results Output -->
+    <div class="results">
+      <h2>Calculated Specifications</h2>
+      <div id="output-list"></div>
+      <div id="status-box"></div>
+    </div>
+
+    <!-- Footer Credit -->
+    <div class="footer-credit">
+      <span>Hosted at <a href="https://chi.famry.xyz/calculator-antenna">chi.famry.xyz/calculator-antenna</a></span>
+      <span>Tool built with Gemini AI</span>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'cantenna';
+    const C = 299792458; // Speed of light in m/s
+
+    // 3GPP TS 36.101 LTE Bands Table
+    const LTE_BANDS = [
+      { band: 1, mode: 'FDD', fdl_low: 2110, ndl_off: 0, ndl_min: 0, ndl_max: 599, ful_low: 1920, nul_off: 18000, nul_min: 18000, nul_max: 18599 },
+      { band: 2, mode: 'FDD', fdl_low: 1930, ndl_off: 600, ndl_min: 600, ndl_max: 1199, ful_low: 1850, nul_off: 18600, nul_min: 18600, nul_max: 19199 },
+      { band: 3, mode: 'FDD', fdl_low: 1805, ndl_off: 1200, ndl_min: 1200, ndl_max: 1949, ful_low: 1710, nul_off: 19200, nul_min: 19200, nul_max: 19949 },
+      { band: 4, mode: 'FDD', fdl_low: 2110, ndl_off: 1950, ndl_min: 1950, ndl_max: 2399, ful_low: 1710, nul_off: 19950, nul_min: 19950, nul_max: 20399 },
+      { band: 5, mode: 'FDD', fdl_low: 869, ndl_off: 2400, ndl_min: 2400, ndl_max: 2649, ful_low: 824, nul_off: 20400, nul_min: 20400, nul_max: 20649 },
+      { band: 7, mode: 'FDD', fdl_low: 2620, ndl_off: 2750, ndl_min: 2750, ndl_max: 3449, ful_low: 2500, nul_off: 20750, nul_min: 20750, nul_max: 21449 },
+      { band: 8, mode: 'FDD', fdl_low: 925, ndl_off: 3450, ndl_min: 3450, ndl_max: 3799, ful_low: 880, nul_off: 21450, nul_min: 21450, nul_max: 21799 },
+      { band: 12, mode: 'FDD', fdl_low: 729, ndl_off: 5010, ndl_min: 5010, ndl_max: 5179, ful_low: 699, nul_off: 23010, nul_min: 23010, nul_max: 23179 },
+      { band: 13, mode: 'FDD', fdl_low: 746, ndl_off: 5180, ndl_min: 5180, ndl_max: 5279, ful_low: 777, nul_off: 23180, nul_min: 23180, nul_max: 23279 },
+      { band: 17, mode: 'FDD', fdl_low: 734, ndl_off: 5730, ndl_min: 5730, ndl_max: 5849, ful_low: 704, nul_off: 23730, nul_min: 23730, nul_max: 23849 },
+      { band: 20, mode: 'FDD', fdl_low: 791, ndl_off: 6150, ndl_min: 6150, ndl_max: 6449, ful_low: 832, nul_off: 24150, nul_min: 24150, nul_max: 24449 },
+      { band: 25, mode: 'FDD', fdl_low: 1930, ndl_off: 8040, ndl_min: 8040, ndl_max: 8689, ful_low: 1850, nul_off: 26040, nul_min: 26040, nul_max: 26689 },
+      { band: 26, mode: 'FDD', fdl_low: 859, ndl_off: 8690, ndl_min: 8690, ndl_max: 9039, ful_low: 814, nul_off: 26690, nul_min: 26690, nul_max: 27039 },
+      { band: 28, mode: 'FDD', fdl_low: 758, ndl_off: 9210, ndl_min: 9210, ndl_max: 9659, ful_low: 703, nul_off: 27210, nul_min: 27210, nul_max: 27659 },
+      { band: 38, mode: 'TDD', fdl_low: 2570, ndl_off: 37750, ndl_min: 37750, ndl_max: 38249 },
+      { band: 39, mode: 'TDD', fdl_low: 1880, ndl_off: 38250, ndl_min: 38250, ndl_max: 38649 },
+      { band: 40, mode: 'TDD', fdl_low: 2300, ndl_off: 38650, ndl_min: 38650, ndl_max: 39649 },
+      { band: 41, mode: 'TDD', fdl_low: 2496, ndl_off: 39650, ndl_min: 39650, ndl_max: 41589 },
+      { band: 42, mode: 'TDD', fdl_low: 3400, ndl_off: 41590, ndl_min: 41590, ndl_max: 43589 },
+      { band: 43, mode: 'TDD', fdl_low: 3600, ndl_off: 43590, ndl_min: 43590, ndl_max: 45589 },
+      { band: 66, mode: 'FDD', fdl_low: 2110, ndl_off: 66436, ndl_min: 66436, ndl_max: 67335, ful_low: 1710, nul_off: 131972, nul_min: 131972, nul_max: 132971 }
+    ];
+
+    function resolveEarfcn(n) {
+      if (isNaN(n) || n < 0) return null;
+      for (const b of LTE_BANDS) {
+        if (n >= b.ndl_min && n <= b.ndl_max) {
+          const f_dl = b.fdl_low + 0.1 * (n - b.ndl_off);
+          if (b.mode === 'TDD') {
+            return { band: b.band, mode: 'TDD', f_dl, f_ul: f_dl, f_center: f_dl, direction: 'TDD (DL/UL Shared)' };
+          }
+          const offset = n - b.ndl_off;
+          const f_ul = b.ful_low + 0.1 * offset;
+          return { band: b.band, mode: 'FDD', f_dl, f_ul, f_center: (f_dl + f_ul) / 2, direction: 'Downlink EARFCN' };
+        }
+        if (b.mode === 'FDD' && n >= b.nul_min && n <= b.nul_max) {
+          const f_ul = b.ful_low + 0.1 * (n - b.nul_off);
+          const offset = n - b.nul_off;
+          const f_dl = b.fdl_low + 0.1 * offset;
+          return { band: b.band, mode: 'FDD', f_dl, f_ul, f_center: (f_dl + f_ul) / 2, direction: 'Uplink EARFCN' };
+        }
+      }
+      return null;
+    }
+
+    function toggleFreqSource() {
+      const src = document.getElementById('freq-source').value;
+      const isEarfcn = src === 'earfcn';
+      document.getElementById('mhz-field').classList.toggle('hidden', isEarfcn);
+      document.getElementById('earfcn-field').classList.toggle('hidden', !isEarfcn);
+      document.getElementById('earfcn-target-row').classList.toggle('hidden', !isEarfcn);
+      document.getElementById('earfcn-banner').classList.toggle('hidden', !isEarfcn);
+      calculate();
+    }
+
+    function toggleHorn() {
+      const enabled = document.getElementById('horn-enable').checked;
+      document.getElementById('horn-fields').classList.toggle('hidden', !enabled);
+      calculate();
+    }
+
+    function applyPreset() {
+      const val = document.getElementById('earfcn-preset').value;
+      if (val) {
+        document.getElementById('earfcn').value = val;
+        calculate();
+      }
+    }
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('inputs-cantenna').classList.toggle('hidden', mode !== 'cantenna');
+      document.getElementById('inputs-dish').classList.toggle('hidden', mode !== 'dish');
+      document.getElementById('inputs-helical').classList.toggle('hidden', mode !== 'helical');
+
+      calculate();
+    }
+
+    function formatLen(meters, unit) {
+      if (unit === 'mm') return (meters * 1000).toFixed(2) + ' mm';
+      if (unit === 'cm') return (meters * 100).toFixed(2) + ' cm';
+      if (unit === 'in') return (meters * 39.3700787).toFixed(3) + ' in';
+      return meters.toFixed(4) + ' m';
+    }
+
+    function row(label, value) {
+      return `<div class="result-row"><span class="result-label">${label}</span><span class="result-val">${value}</span></div>`;
+    }
+
+    function groupHeader(title) {
+      return `<div class="result-group-label">${title}</div>`;
+    }
+
+    function renderCantennaSVG(dStr, depthStr, minDepthStr, probePosStr, probeLenStr, isDepthOk, hornEnabled, hornMouthStr, hornLenStr) {
+      const depthColor = isDepthOk ? '#34d399' : '#fbbf24';
+      const rightEdgeX = hornEnabled ? 430 : 490;
+      const hornSvg = hornEnabled ? `
+        <polygon points="430,70 570,32 570,198 430,160" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2.5" />
+        <line x1="430" y1="22" x2="570" y2="22" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="500" y="15" fill="#38bdf8" font-size="11" font-family="monospace" text-anchor="middle">Horn: ${hornLenStr}</text>
+        <line x1="585" y1="32" x2="585" y2="198" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="595" y="118" fill="#38bdf8" font-size="11" font-family="monospace">Mouth: ${hornMouthStr}</text>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 720 245" xmlns="http://www.w3.org/2000/svg">
+          <text x="12" y="20" fill="#94a3b8" font-size="12" font-family="sans-serif" font-weight="bold">
+            ${hornEnabled ? 'CANTENNA + CONICAL HORN BLUEPRINT' : 'CANTENNA & BACK REFLECTOR BLUEPRINT'}
+          </text>
+          <!-- Closed Back Reflector Cap -->
+          <line x1="150" y1="65" x2="150" y2="165" stroke="#34d399" stroke-width="6" />
+          <text x="142" y="118" fill="#34d399" font-size="11" font-family="monospace" text-anchor="end">Back Reflector</text>
+          <text x="142" y="132" fill="#34d399" font-size="11" font-family="monospace" text-anchor="end">D = ${dStr}</text>
+
+          <!-- Drum Top and Bottom Walls -->
+          <line x1="150" y1="70" x2="${rightEdgeX}" y2="70" stroke="#38bdf8" stroke-width="3.5" />
+          <line x1="150" y1="160" x2="${rightEdgeX}" y2="160" stroke="#38bdf8" stroke-width="3.5" />
+          <rect x="150" y="70" width="${rightEdgeX - 150}" height="90" fill="rgba(56, 189, 248, 0.08)" />
+
+          ${hornSvg}
+
+          <!-- Coax Connector & Probe -->
+          <rect x="229" y="160" width="12" height="10" fill="#94a3b8" />
+          <line x1="235" y1="160" x2="235" y2="115" stroke="#fbbf24" stroke-width="3.5" />
+          <circle cx="235" cy="115" r="3.5" fill="#fbbf24" />
+          <text x="245" y="128" fill="#fbbf24" font-size="11" font-family="monospace">Probe P = ${probeLenStr}</text>
+
+          <!-- Probe Position S -->
+          <line x1="150" y1="184" x2="235" y2="184" stroke="#fbbf24" stroke-width="1.5" />
+          <line x1="150" y1="178" x2="150" y2="190" stroke="#fbbf24" stroke-width="1.5" />
+          <line x1="235" y1="178" x2="235" y2="190" stroke="#fbbf24" stroke-width="1.5" />
+          <text x="192" y="201" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">S = ${probePosStr}</text>
+
+          <!-- Drum Depth L -->
+          <line x1="150" y1="216" x2="${rightEdgeX}" y2="216" stroke="${depthColor}" stroke-width="1.5" />
+          <line x1="150" y1="210" x2="150" y2="222" stroke="${depthColor}" stroke-width="1.5" />
+          <line x1="${rightEdgeX}" y1="210" x2="${rightEdgeX}" y2="222" stroke="${depthColor}" stroke-width="1.5" />
+          <text x="${(150 + rightEdgeX) / 2}" y="234" fill="${depthColor}" font-size="12" font-family="monospace" text-anchor="middle">
+            Drum Depth: ${depthStr} (Min: ${minDepthStr})
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderDishSVG(dStr, bowlDepthStr, focalStr, shroudStr, subRefEnabled, subRefStr) {
+      const subSvg = subRefEnabled ? `
+        <path d="M 355,100 Q 370,115 355,130" fill="none" stroke="#f87171" stroke-width="3.5" />
+        <text x="376" y="106" fill="#f87171" font-size="11" font-family="monospace">Sub-Reflector: ${subRefStr}</text>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 680 235" xmlns="http://www.w3.org/2000/svg">
+          <text x="12" y="20" fill="#94a3b8" font-size="12" font-family="sans-serif" font-weight="bold">SHROUDED PARABOLIC REFLECTOR BLUEPRINT</text>
+          <!-- Cylindrical Drum Shroud -->
+          <line x1="170" y1="45" x2="330" y2="45" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,4" />
+          <line x1="170" y1="185" x2="330" y2="185" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,4" />
+          <!-- Parabolic Reflector Curve -->
+          <path d="M 225,45 Q 155,115 225,185" fill="none" stroke="#38bdf8" stroke-width="4" />
+          <!-- Bowl Depth d -->
+          <line x1="190" y1="115" x2="225" y2="115" stroke="#fbbf24" stroke-width="1.8" />
+          <line x1="225" y1="45" x2="225" y2="185" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="184" y="110" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="end">Bowl d = ${bowlDepthStr}</text>
+          <!-- Focal Point -->
+          <circle cx="355" cy="115" r="5" fill="#34d399" />
+          <line x1="190" y1="115" x2="355" y2="115" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4,3" />
+          <text x="366" y="124" fill="#34d399" font-size="11" font-family="monospace">Focus f = ${focalStr}</text>
+          ${subSvg}
+          <!-- Main Reflector Diameter D -->
+          <line x1="130" y1="45" x2="130" y2="185" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="122" y="118" fill="#38bdf8" font-size="11" font-family="monospace" text-anchor="end">Reflector D = ${dStr}</text>
+          <!-- Shroud Depth -->
+          <line x1="170" y1="205" x2="330" y2="205" stroke="#94a3b8" stroke-width="1.5" />
+          <text x="250" y="222" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">Shroud Depth: ${shroudStr}</text>
+        </svg>
+      `;
+    }
+
+    function renderHelicalSVG(drumDStr, spacingStr, reqDepthStr, availDepthStr, refMinStr, refOptStr, isCupped, rimDepthStr) {
+      const cupSvg = isCupped ? `
+        <line x1="150" y1="35" x2="205" y2="35" stroke="#34d399" stroke-width="3.5" />
+        <line x1="150" y1="195" x2="205" y2="195" stroke="#34d399" stroke-width="3.5" />
+        <text x="178" y="27" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="middle">Cup Rim: ${rimDepthStr}</text>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 680 245" xmlns="http://www.w3.org/2000/svg">
+          <text x="12" y="20" fill="#94a3b8" font-size="12" font-family="sans-serif" font-weight="bold">
+            ${isCupped ? 'HELICAL COIL WITH CUPPED CAVITY REFLECTOR' : 'HELICAL COIL & BASE REFLECTOR BLUEPRINT'}
+          </text>
+          <!-- Base Reflector Ground Plane -->
+          <line x1="150" y1="35" x2="150" y2="195" stroke="#34d399" stroke-width="5" />
+          ${cupSvg}
+          <text x="142" y="108" fill="#34d399" font-size="11" font-family="monospace" text-anchor="end">Min Ref: ${refMinStr}</text>
+          <text x="142" y="124" fill="#34d399" font-size="11" font-family="monospace" text-anchor="end">Opt Ref: ${refOptStr}</text>
+
+          <!-- Inner Support Drum -->
+          <rect x="150" y="75" width="330" height="80" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" />
+          <!-- Helical Windings -->
+          <path d="M 165,75 Q 190,115 165,155 M 205,75 Q 230,115 205,155 M 245,75 Q 270,115 245,155 M 285,75 Q 310,115 285,155 M 325,75 Q 350,115 325,155 M 365,75 Q 390,115 365,155 M 405,75 Q 430,115 405,155"
+                fill="none" stroke="#fbbf24" stroke-width="3" />
+          <!-- Drum Diameter -->
+          <line x1="500" y1="75" x2="500" y2="155" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="510" y="118" fill="#38bdf8" font-size="11" font-family="monospace">Coil D = ${drumDStr}</text>
+          <!-- Turn Spacing -->
+          <line x1="205" y1="62" x2="245" y2="62" stroke="#fbbf24" stroke-width="1.5" />
+          <text x="225" y="54" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">S = ${spacingStr}</text>
+          <!-- Coil Axial Depth -->
+          <line x1="150" y1="212" x2="480" y2="212" stroke="#34d399" stroke-width="1.5" />
+          <text x="315" y="230" fill="#34d399" font-size="11.5" font-family="monospace" text-anchor="middle">
+            Coil Depth: ${reqDepthStr} | Your Drum: ${availDepthStr}
+          </text>
+        </svg>
+      `;
+    }
+
+    function calculate() {
+      const freqSource = document.getElementById('freq-source').value;
+      const unit = document.getElementById('unit').value;
+      const outEl = document.getElementById('output-list');
+      const statusEl = document.getElementById('status-box');
+      const bannerEl = document.getElementById('earfcn-banner');
+      const svgEl = document.getElementById('svg-container');
+
+      let freqMHz = 0;
+
+      if (freqSource === 'mhz') {
+        freqMHz = parseFloat(document.getElementById('freq').value);
+        if (!freqMHz || freqMHz <= 0) {
+          outEl.innerHTML = '';
+          svgEl.innerHTML = '';
+          statusEl.innerHTML = `<div class="alert err">Please enter a valid frequency above 0 MHz.</div>`;
+          return;
+        }
+      } else {
+        const earfcnVal = parseInt(document.getElementById('earfcn').value, 10);
+        const resolved = resolveEarfcn(earfcnVal);
+        if (!resolved) {
+          outEl.innerHTML = '';
+          svgEl.innerHTML = '';
+          bannerEl.innerHTML = `<span style="color: var(--err);">Unknown or unsupported 4G EARFCN (${isNaN(earfcnVal) ? 'empty' : earfcnVal}).</span>`;
+          statusEl.innerHTML = `<div class="alert err">Enter a valid 3GPP 4G LTE EARFCN (or pick one from the Quick Presets dropdown).</div>`;
+          return;
+        }
+
+        const target = document.getElementById('earfcn-target').value;
+        if (target === 'dl') freqMHz = resolved.f_dl;
+        else if (target === 'ul') freqMHz = resolved.f_ul;
+        else freqMHz = resolved.f_center;
+
+        bannerEl.innerHTML = `
+          <span><strong>LTE Band ${resolved.band}</strong> (${resolved.mode} — ${resolved.direction})</span>
+          <span>DL: <strong>${resolved.f_dl.toFixed(1)} MHz</strong> | UL: <strong>${resolved.f_ul.toFixed(1)} MHz</strong></span>
+          <span>Design Freq: <strong>${freqMHz.toFixed(2)} MHz</strong></span>
+        `;
+      }
+
+      const lambda = C / (freqMHz * 1e6);
+      let html = groupHeader('RF & Wavelength');
+      html += row('Active Design Frequency', `${freqMHz.toFixed(2)} MHz`);
+      html += row('Free-Space Wavelength (λ)', formatLen(lambda, unit));
+      let statusHtml = '';
+
+      if (currentMode === 'cantenna') {
+        const minD = 0.586 * lambda;
+        const maxD = 0.765 * lambda;
+        const canD_mm = parseFloat(document.getElementById('can-dia').value);
+        const canDepth_mm = parseFloat(document.getElementById('can-depth').value);
+        const canD = canD_mm / 1000;
+        const canDepth = canDepth_mm / 1000;
+        const hornEnabled = document.getElementById('horn-enable').checked;
+
+        html += groupHeader('Waveguide Drum & Probe');
+        html += row('Allowed Diameter Window (TE₁₁)', `${formatLen(minD, unit)} – ${formatLen(maxD, unit)}`);
+        html += row('Quarter-Wave Probe Length (0.25 λ)', formatLen(0.25 * lambda, unit));
+
+        html += groupHeader('Reflector Sizing');
+        html += row('Closed Back-Wall Reflector Diameter', canD > 0 ? `${formatLen(canD, unit)} (bonded flat metal cap)` : 'Matches Can Inner Diameter');
+
+        if (canD > 0) {
+          const cutoffRatio = lambda / (1.706 * canD);
+          if (cutoffRatio >= 1) {
+            svgEl.innerHTML = '';
+            statusHtml = `<div class="alert err">Drum diameter (${canD_mm} mm) is below waveguide cutoff! RF signals cannot propagate inside this cylinder at ${freqMHz.toFixed(2)} MHz.</div>`;
+          } else {
+            const lambdaG = lambda / Math.sqrt(1 - Math.pow(cutoffRatio, 2));
+            const minDepth = 0.75 * lambdaG;
+            const probePos = 0.25 * lambdaG;
+
+            html += row('Guide Wavelength inside Drum (λg)', formatLen(lambdaG, unit));
+            html += row('Probe Distance from Back Reflector (0.25 λg)', formatLen(probePos, unit));
+            html += row('Minimum Required Drum Depth (0.75 λg)', formatLen(minDepth, unit));
+            if (canDepth > 0) {
+              html += row('Your Drum Depth', formatLen(canDepth, unit));
+            }
+
+            // Gain & Beamwidth Estimation
+            html += groupHeader('Gain & Beamwidth Estimate');
+            if (!hornEnabled) {
+              // Unflared open waveguide aperture efficiency ~0.60
+              const eff = 0.60;
+              const estGain = 10 * Math.log10(eff * Math.pow((Math.PI * canD) / lambda, 2));
+              const hpbw = (70 * lambda) / canD;
+              html += row('Estimated Cantenna Gain (η ≈ 0.60)', `${estGain.toFixed(2)} dBi`);
+              html += row('Estimated Half-Power Beamwidth', `${hpbw.toFixed(1)}°`);
+            } else {
+              const mouth_mm = parseFloat(document.getElementById('horn-mouth').value);
+              const hornLen_mm = parseFloat(document.getElementById('horn-len').value);
+              const mouthD = mouth_mm / 1000;
+              const hornLen = hornLen_mm / 1000;
+
+              if (mouthD > canD && hornLen > 0) {
+                const slantLen = Math.sqrt(Math.pow(hornLen, 2) + Math.pow((mouthD - canD) / 2, 2));
+                const phaseErr = Math.pow(mouthD, 2) / (8 * lambda * slantLen);
+                // Conical horn aperture efficiency drops as phase error s increases (optimal s ~ 0.375 gives eff ~ 0.52)
+                const hornEff = Math.max(0.25, 0.62 * Math.exp(-1.1 * Math.pow(phaseErr, 2)));
+                const hornGain = 10 * Math.log10(hornEff * Math.pow((Math.PI * mouthD) / lambda, 2));
+                const hornHpbw = (65 * lambda) / mouthD;
+
+                html += row('Conical Horn Mouth Diameter', formatLen(mouthD, unit));
+                html += row('Horn Flare Axial Length', formatLen(hornLen, unit));
+                html += row('Total Assembly Depth (Drum + Horn)', formatLen((canDepth > 0 ? canDepth : minDepth) + hornLen, unit));
+                html += row('Estimated Conical Horn Gain', `${hornGain.toFixed(2)} dBi`);
+                html += row('Horn Half-Power Beamwidth', `${hornHpbw.toFixed(1)}°`);
+              } else {
+                html += row('Conical Horn Status', 'Mouth diameter must exceed drum diameter');
+              }
+            }
+
+            const isDiaOk = canD >= minD && canD <= maxD;
+            const isDepthOk = canDepth >= minDepth;
+
+            const mouthStr = hornEnabled && parseFloat(document.getElementById('horn-mouth').value) > 0
+              ? formatLen(parseFloat(document.getElementById('horn-mouth').value) / 1000, unit) : '';
+            const hornLenStr = hornEnabled && parseFloat(document.getElementById('horn-len').value) > 0
+              ? formatLen(parseFloat(document.getElementById('horn-len').value) / 1000, unit) : '';
+
+            svgEl.innerHTML = renderCantennaSVG(
+              formatLen(canD, unit),
+              canDepth > 0 ? formatLen(canDepth, unit) : 'Not set',
+              formatLen(minDepth, unit),
+              formatLen(probePos, unit),
+              formatLen(0.25 * lambda, unit),
+              isDepthOk,
+              hornEnabled,
+              mouthStr,
+              hornLenStr
+            );
+
+            let msgs = [];
+            if (!isDiaOk) {
+              msgs.push(`Diameter (${formatLen(canD, unit)}) is outside the single-mode TE₁₁ window (${formatLen(minD, unit)} – ${formatLen(maxD, unit)}).`);
+            } else {
+              msgs.push(`Diameter fits cleanly inside the single-mode waveguide window.`);
+            }
+
+            if (canDepth > 0) {
+              if (!isDepthOk) {
+                const deficit = minDepth - canDepth;
+                msgs.push(`Drum depth (${formatLen(canDepth, unit)}) is TOO SHORT by ${formatLen(deficit, unit)} (minimum required is ${formatLen(minDepth, unit)}).`);
+              } else {
+                const margin = canDepth - minDepth;
+                msgs.push(`Drum depth (${formatLen(canDepth, unit)}) is sufficient (+${formatLen(margin, unit)} above minimum).`);
+              }
+            }
+
+            const alertType = (!isDiaOk || (canDepth > 0 && !isDepthOk)) ? 'warn' : 'ok';
+            statusHtml = `<div class="alert ${alertType}">${msgs.join('<br>')}</div>`;
+          }
+        }
+      } else if (currentMode === 'dish') {
+        const dishD = parseFloat(document.getElementById('dish-dia').value);
+        const bowlDepth = parseFloat(document.getElementById('dish-depth').value);
+        const eff = parseFloat(document.getElementById('dish-eff').value);
+        const subRefEnabled = document.getElementById('cassegrain-enable').checked;
+
+        if (dishD > 0 && bowlDepth > 0 && eff > 0 && eff <= 1) {
+          const gainLinear = eff * Math.pow((Math.PI * dishD) / lambda, 2);
+          const gainDbi = 10 * Math.log10(gainLinear);
+          const hpbw = (70 * lambda) / dishD;
+          const focalLen = Math.pow(dishD, 2) / (16 * bowlDepth);
+          const fdRatio = focalLen / dishD;
+          const shroudMin = 0.25 * dishD;
+          const shroudMax = 0.50 * dishD;
+          const subRefMin = 0.10 * dishD;
+          const subRefMax = 0.15 * dishD;
+
+          html += groupHeader('Reflector & Dish Geometry');
+          html += row('Main Parabolic Reflector Diameter (D)', `${dishD.toFixed(3)} m (${(dishD / lambda).toFixed(1)} λ)`);
+          html += row('Dish Bowl Depth (d)', `${bowlDepth.toFixed(3)} m`);
+          html += row('Focal Length (f = D² / 16d)', `${focalLen.toFixed(3)} m (f/D = ${fdRatio.toFixed(2)})`);
+          html += row('Recommended Drum Shroud Depth', `${shroudMin.toFixed(2)} m – ${shroudMax.toFixed(2)} m`);
+
+          if (subRefEnabled) {
+            html += row('Cassegrain Sub-Reflector Diameter', `${subRefMin.toFixed(3)} m – ${subRefMax.toFixed(3)} m (0.10–0.15 D)`);
+          }
+
+          html += groupHeader('Gain & Beamwidth');
+          html += row('Estimated Gain', `${gainDbi.toFixed(2)} dBi`);
+          html += row('Half-Power Beamwidth (HPBW)', `${hpbw.toFixed(2)}°`);
+
+          svgEl.innerHTML = renderDishSVG(
+            `${dishD.toFixed(2)} m`,
+            `${bowlDepth.toFixed(3)} m`,
+            `${focalLen.toFixed(3)} m`,
+            `${shroudMin.toFixed(2)}–${shroudMax.toFixed(2)} m`,
+            subRefEnabled,
+            `${((subRefMin + subRefMax) / 2).toFixed(3)} m`
+          );
+
+          statusHtml = `<div class="alert ok">Mount the feed horn (or sub-reflector) at ${focalLen.toFixed(3)} m from the dish vertex. Standard deep drum shrouds use f/D ≈ 0.30–0.45.</div>`;
+        } else {
+          svgEl.innerHTML = '';
+          statusHtml = `<div class="alert err">Enter positive values for dish diameter, bowl depth, and aperture efficiency (0.1 to 1.0).</div>`;
+        }
+      } else if (currentMode === 'helical') {
+        const turns = parseInt(document.getElementById('hel-turns').value, 10);
+        const availDepth_mm = parseFloat(document.getElementById('hel-depth').value);
+        const availDepth = availDepth_mm / 1000;
+        const isCupped = document.getElementById('cup-reflector').checked;
+
+        const drumD = lambda / Math.PI;
+        const spacing = 0.25 * lambda;
+        const groundMin = 0.75 * lambda;
+        const groundOpt = 1.00 * lambda;
+        const cupRimDepth = 0.25 * lambda;
+
+        html += groupHeader('Helical Drum & Coil Dimensions');
+        html += row('Coil / Drum Diameter (λ / π)', formatLen(drumD, unit));
+        html += row('Turn Spacing (0.25 λ)', formatLen(spacing, unit));
+
+        html += groupHeader('Base Reflector Sizing');
+        html += row('Minimum Reflector Diameter (0.75 λ)', formatLen(groundMin, unit));
+        html += row('Optimal Reflector Diameter (1.00 λ)', formatLen(groundOpt, unit));
+        if (isCupped) {
+          html += row('Cupped Cavity Rim Wall Depth (0.25 λ)', formatLen(cupRimDepth, unit));
+        }
+
+        if (turns >= 3) {
+          const reqDepth = turns * spacing;
+          const baseGain = 10.8 + 10 * Math.log10(turns * (spacing / lambda));
+          const gainDbi = isCupped ? baseGain + 0.8 : baseGain;
+          const wireLen = turns * Math.sqrt(Math.pow(lambda, 2) + Math.pow(spacing, 2));
+          const hpbw = 52 / Math.sqrt(turns * (spacing / lambda));
+
+          html += groupHeader('Performance & Depth Check');
+          html += row('Required Drum / Coil Depth (N × S)', formatLen(reqDepth, unit));
+          if (availDepth > 0) {
+            html += row('Your Available Drum Depth', formatLen(availDepth, unit));
+          }
+          html += row('Total Copper Wire Length', formatLen(wireLen, unit));
+          html += row(`Estimated Axial Gain${isCupped ? ' (with Cupped Reflector)' : ''}`, `${gainDbi.toFixed(2)} dBi`);
+          html += row('Half-Power Beamwidth (HPBW)', `${hpbw.toFixed(1)}°`);
+
+          svgEl.innerHTML = renderHelicalSVG(
+            formatLen(drumD, unit),
+            formatLen(spacing, unit),
+            formatLen(reqDepth, unit),
+            availDepth > 0 ? formatLen(availDepth, unit) : 'Not set',
+            formatLen(groundMin, unit),
+            formatLen(groundOpt, unit),
+            isCupped,
+            formatLen(cupRimDepth, unit)
+          );
+
+          if (availDepth > 0 && availDepth < reqDepth) {
+            const maxTurns = Math.floor(availDepth / spacing);
+            statusHtml = `<div class="alert warn">Your drum depth (${formatLen(availDepth, unit)}) is shorter than the ${formatLen(reqDepth, unit)} needed for ${turns} turns. Either use a deeper drum or reduce to ${maxTurns} turns.</div>`;
+          } else {
+            statusHtml = `<div class="alert ok">Axial-mode helical dimensions valid. Nominal feed impedance is ~140 Ω (match to 50 Ω coax with a quarter-wave strip at the reflector base).</div>`;
+          }
+        } else {
+          svgEl.innerHTML = '';
+          statusHtml = `<div class="alert err">Use at least 3 turns for axial-mode helical operation.</div>`;
+        }
+      }
+
+      outEl.innerHTML = html;
+      statusEl.innerHTML = statusHtml;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
